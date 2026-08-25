@@ -1,4 +1,4 @@
-import { WebSocketServer, type RawData, type WebSocket } from "ws";
+import { WebSocketServer, RawData, WebSocket } from "ws";
 
 const wss = new WebSocketServer({
   port: 8080,
@@ -14,10 +14,13 @@ wss.on("connection", (socket: WebSocket) => {
 
     console.log("Received", message);
 
-    if (message === "ping") {
-      socket.send("pong");
-      console.log("Sent pong");
-    }
+    wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        if(client !== socket){
+          client.send(message);
+        }
+      }
+    });
   });
 
   socket.on("close", () =>{
