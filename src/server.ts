@@ -16,17 +16,24 @@ io.on("connection", (socket) => {
   socket.data.userId = userId;
   socket.data.role = role;
 
-  console.log("Socket ID:", socket.id);
-  console.log("User ID:", socket.data.userId);
-  console.log("Role:", socket.data.role);
+  socket.join(`user:${userId}`)
+
+  if (role === "admin") {
+    socket.join("admins");
+  }
+
+  console.log(`User ${userId} connected as ${role}`)
 
   socket.on("message:send", (data) => {
     const senderId = socket.data.userId;
     const senderRole = socket.data.role;
 
-    console.log("Sender ID:", senderId);
-    console.log("Sender Role:", senderRole);
-    console.log("Content:", data.content);
+    if (senderRole === "user") {
+      io.to("admins").emit("message:new", {
+        senderId,
+        content: data.content,
+      });
+    }
   });
 
   socket.on("disconnect", () => {
